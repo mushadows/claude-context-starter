@@ -66,6 +66,12 @@ Tâche répétitive sans skill → proposer d'en créer un (`skills/[nom].md` + 
 - Ne jamais déplacer automatiquement des dossiers de `~/` sans confirmation : signaler seulement
 - `fetch(…, { keepalive: true })` avec un corps > 64 Ko échoue (`TypeError: Failed to fetch`, plafond du navigateur) : avec un `.catch(() => {})` muet, une sauvegarde peut ne jamais rien écrire sans que personne ne le voie → `keepalive` seulement pour de petits corps (ou `sendBeacon`), et vérifier la ligne côté serveur après un essai réel
 - Hook `PostCompact` : son `systemMessage` est jeté (aucun canal vers le contexte de Claude) → réinjecter après compaction via `SessionStart` avec `"matcher": "compact"` et `additionalContext`
+- Interface web : tester dans un vrai navigateur (Playwright/Chromium headless) avant de demander à l'utilisateur de regarder — un `curl`/test d'API ne voit pas un chargement infini côté front
+- Heredoc non quoté (`<<EOF`) : accents graves et `$(…)` y sont exécutés en local, même dans un commentaire → `<<'EOF'` ; `ConnectTimeout` sur les ssh de déploiement et lancer avec `< /dev/null`
+- Copie versionnée d'un fichier serveur (script cron, config de boot…) : modifier le repo ne modifie pas le serveur → appliquer (sauvegarde + vérif syntaxe) puis `diff` repo/serveur ; `diff` aussi avant de modifier
+- Panne à cause mécanique : corriger le mécanisme (config, valeur par défaut), pas seulement ajouter une consigne — une consigne finit oubliée
+- App sur un petit serveur : jamais de milliers de petites requêtes SQL par page (N+1) → données en mémoire reconstruites en tâche de fond + cache ; mesurer le temps de réponse en production, pas seulement en local
+- Auth (SSO, groupes) : n'ouvrir une app à un groupe non-admin que si chaque route d'action vérifie le rôle côté serveur
 - Erreur transversale → `CLAUDE.local.md` ; erreur propre à un projet → `ctx-[projet].md`
 ## Fichiers context
 `CLAUDE.local.md` (profil, habitudes, erreurs) · `CONF.md` (machine, outils) · `PROJECTS.md` (projets) · `RULES_GENERIC.md` / `RULES_LANGAGES.md` (conventions de code, chargées via `ctx-dev`) · `etat/` (états par projet)
