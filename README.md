@@ -17,8 +17,10 @@ claude-context/
 ├── INTERVIEW.md            configuration initiale
 ├── contexts/               ctx-dev.md + un module par projet
 ├── skills/                 slash commands (symlinks vers ~/.claude/commands/)
-├── hooks/                  session-start, stop, pre-compact, post-compact (SessionStart/compact), post-edit
-├── lib/paths.sh            chemins multi-OS
+├── hooks/                  session-start, stop (+ suivi des tokens), pre-compact, post-compact (SessionStart/compact), post-edit
+├── agents/                 sous-agents : explorer (recherche, haiku), audit-securite (audit d'un diff), worker (écrit dans son seul périmètre)
+├── mods/orchestre-guard/   mod Claude Code : verrou de périmètre + graphe de tâches pour /orchestre
+├── lib/                    paths.sh (chemins multi-OS), token_usage.py (tokens et coût équivalent API → ~/.local/state/claude-token-usage/usage.csv)
 ├── templates/              PROJECTS, CONF, CLAUDE.local, etat
 ├── RULES_GENERIC.md        conventions de code communes
 ├── RULES_LANGAGES.md       surcharges par langage
@@ -61,3 +63,6 @@ Automatique : le hook `session-start` fait un `git pull --ff-only` en arrière-p
 
 ## Avertissement — permissions
 `settings-template.json` accorde des permissions larges (exécution shell, écriture de fichiers sans confirmation) pour limiter les interruptions. Relis-le avant `install.sh`, resserre `permissions` selon ton niveau de risque, et ne l'utilise pas tel quel sur une machine partagée ou avec des repos sensibles sans revue.
+
+## Crédits
+Agents `explorer`/`audit-securite`/`worker`, mod `orchestre-guard` (dont la bande graphe, reprise telle quelle) et `lib/token_usage.py` : adaptés, avec l'accord de l'auteur, de [conspicio-ok/claude-dotfiles](https://github.com/conspicio-ok/claude-dotfiles) et de son context.

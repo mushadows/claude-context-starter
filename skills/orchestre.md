@@ -71,6 +71,7 @@ Après le plan, poser **une seule question** à l'utilisateur :
 Si l'utilisateur ajuste → refaire un plan minimal (juste les deltas), reposer la question, attendre.
 ---
 ## Phase 4 — Dispatch (briefings rigoureux)
+**Verrou de périmètre (mod `orchestre-guard`, déclaré par `install.sh`) :** si l'outil `mcp__orchestre-guard__pipeline_graph` est disponible, l'appeler avant tout dispatch avec une tâche par sous-tâche (`id`, `name` court `domaine: action`, `deps` = ids dont elle dépend, `files` = fichiers que la tâche peut écrire). Le mod refuse alors à tout agent `worker` d'écrire avant `pipeline_start`, hors de ses fichiers ou avant la fin de ses dépendances, lui interdit Bash, et dessine le graphe au-dessus du prompt. Les autres types d'agents ne sont pas contrôlés : toute sous-tâche qui écrit passe par `subagent_type: "worker"`, sauf si elle a besoin de Bash (install, migration) → `general-purpose`, hors verrou, à dire dans le plan. Outil absent : dispatcher pareil, le contrôle `git diff` de la phase 5 reste le filet. Chaque briefing de worker contient son **id de tâche** et ses **fichiers** exacts.
 Lancer les sous-tâches parallèles dans **un seul message avec plusieurs appels `Agent` en parallèle**. Les séquentielles viennent après.
 **Chaque prompt de délégation DOIT contenir :**
 1. **Contexte projet** : chemin du repo, OS de travail (Linux/Windows Git Bash), version des outils si pertinent, extrait de l'état projet (`ETAT.md` ou `etat/[projet].md`) si utile.
@@ -84,7 +85,7 @@ Lancer les sous-tâches parallèles dans **un seul message avec plusieurs appels
 7. **Critères de succès mesurables** : "Le build TypeScript doit passer. Aucune erreur nouvelle dans `npm run build`."
 8. **Décisions déjà prises** : tout choix architectural déjà pris qu'il faut respecter (extrait de l'état projet, contraintes de `CLAUDE.local.md`).
 **Modèle recommandé selon le worker :**
-- Recherche / exploration read-only → `haiku` (agent Explore natif)
+- Recherche / exploration read-only → agent `explorer` (haiku, lecture seule)
 - Implémentation, review, analyse → `sonnet` (défaut)
 - Cas complexe qui bénéficie d'un modèle plus fort → `sonnet` reste souvent suffisant, escalader à Opus uniquement si preuve d'un cas où sonnet a raté
 ---
@@ -129,7 +130,7 @@ Vérifié : un subagent peut lancer un sous-agent (profondeur 2 vérifiée). Hi�
 |---|---|---|
 | N — boss (session principale) | opus | Garde-fou, plan global, synthèse finale. Jamais délégué |
 | N+1 — leads | sonnet | 1 lead par domaine (infra, sécu, design, code, audit…). Découpe son domaine en micro-tâches, lance ses workers, vérifie leur sortie, rend un rapport condensé |
-| N+2 — workers | haiku | Micro-tâche unique : 1 fichier ou 1 commande, critère de succès binaire, aucune décision |
+| N+2 — workers | haiku | Micro-tâche unique, critère de succès binaire, aucune décision : 1 fichier → `worker` (`model: haiku` à l'appel, verrou actif, sans Bash) ; 1 commande → `general-purpose` haiku (hors verrou) ; lecture → `explorer` |
 **Activation — les 4 conditions doivent être vraies, sinon rester en 2 niveaux (ou refuser) :**
 1. Les 3 questions de la phase 1 sont OK.
 2. ≥ 3 domaines indépendants.
@@ -139,7 +140,7 @@ Exemple qui qualifie : créer + déployer + sécuriser + auditer + designer un s
 **Modèle du boss :** un skill ne peut pas changer le modèle de la session. À l'entrée du mode 3 niveaux, vérifier le modèle courant ; si ce n'est pas Opus, dire en une ligne « Boss recommandé : `/model opus` (sinon je reste en sonnet et consulte l'advisor Opus aux décisions clés) » puis continuer sans bloquer. Au retour, la session reprend le modèle par défaut des réglages.
 **Briefing d'un lead (en plus de la phase 4) :**
 - Il reçoit son domaine, ses exclusions et le budget : nombre max de workers.
-- Il doit lancer ses workers `haiku` en parallèle dans un seul message, chacun avec le briefing complet de la phase 4 (périmètre +/−, pas de commit/push/deploy, pas d'`AskUserQuestion`, sortie < 100 mots, critère binaire).
+- Il doit lancer ses workers (type selon le tableau ci-dessus, modèle haiku) en parallèle dans un seul message, chacun avec le briefing complet de la phase 4 (périmètre +/−, pas de commit/push/deploy, pas d'`AskUserQuestion`, sortie < 100 mots, critère binaire).
 - Il vérifie chaque sortie de worker (un `Read`/`grep`/test suffit) avant de la remonter : jamais de transcript brut vers le boss.
 - Rapport au boss : bullets < 200 mots, fait / partiel / bloqué + fichiers touchés. Décisions humaines = TODO, jamais tranchées.
 - Un lead qui n'a que 1-2 micro-tâches les fait lui-même sans worker (pas de délégation à vide).
@@ -153,3 +154,4 @@ Exemple qui qualifie : créer + déployer + sécuriser + auditer + designer un s
 - **Ne jamais commit/push/deploy après une session multi-agents sans passer par l'utilisateur** — présenter d'abord la synthèse.
 - **Mode 3 niveaux : jamais sans les 4 conditions et la validation de coût.** Profondeur max 2 sous le boss. Les leads et workers ne commit/push/deploy jamais.
 - **Refuser fermement** l'orchestration si le garde-fou phase 1 dit non. Ne pas céder à la pression "vas-y quand même".
+- **Fin d'orchestration (succès, abandon ou annulation)** : vider le graphe (`pipeline_graph` avec une liste vide) — sinon un `worker` lancé plus tard dans la session sera refusé sur des tâches périmées.

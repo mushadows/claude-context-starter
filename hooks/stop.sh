@@ -30,6 +30,17 @@ for _p in "$HOOK_DIR/../lib/paths.sh" "${_marker:+$_marker/lib/paths.sh}" "$HOME
 done
 CONTEXT_DIR="${CONTEXT_DIR:-$HOME/dev/claude-context}"
 
+# Suivi tokens / coût équivalent API → ~/.local/state/claude-token-usage/usage.csv (local, silencieux, non versionné).
+# Windows : `python3` peut être le stub du Microsoft Store (échoue) → premier interpréteur qui s'exécute.
+PY=""
+for c in python3 python py; do
+    command -v "$c" >/dev/null 2>&1 && "$c" -c '' >/dev/null 2>&1 && { PY="$c"; break; }
+done
+if [ -n "$PY" ] && [ -f "$CONTEXT_DIR/lib/token_usage.py" ]; then
+    printf '%s' "${_stdin:-}" | "$PY" -I "$CONTEXT_DIR/lib/token_usage.py" \
+        || echo "[stop.sh] token_usage.py en échec — suivi des tokens non écrit" >&2
+fi
+
 # Jamais de prompt ni de blocage réseau en fin de tour
 export GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5"

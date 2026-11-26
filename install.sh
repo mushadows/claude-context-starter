@@ -73,6 +73,15 @@ for f in "$CONTEXT_DIR"/skills/*.md; do
     n=$((n+1))
 done
 ok "$n skill(s)"
+# Sous-agents (agents/*.md → ~/.claude/agents/) : explorer, audit-securite, worker
+mkdir -p "$CLAUDE_DIR/agents"
+n=0
+for f in "$CONTEXT_DIR"/agents/*.md; do
+    [ -f "$f" ] || continue
+    install_file "$f" "$CLAUDE_DIR/agents/$(basename "$f")"
+    n=$((n+1))
+done
+ok "$n agent(s)"
 
 # ── 4. ~/CLAUDE.md ─────────────────────────────────────────────────────────
 echo "[3/5] ~/CLAUDE.md..."
@@ -171,8 +180,34 @@ PY
     fi
     rm -f "$MERGED"
 fi
-# Liens morts : skill supprimé de skills/ mais encore lié dans commands/
-for l in "$CLAUDE_DIR/commands/"*.md; do
+# Mod orchestre-guard (verrou de périmètre + graphe pour /orchestre) : déclaré dans env.CLAUDE_CODE_PLUGIN_DIRS
+MOD_DIR="$CONTEXT_DIR/mods/orchestre-guard"
+$IS_WINDOWS && MOD_DIR=$(cygpath -m "$MOD_DIR" 2>/dev/null || echo "$MOD_DIR")  # Claude Code natif attend C:/...
+if [ -f "$TARGET" ] && command -v python3 >/dev/null 2>&1; then
+    rc=0
+    python3 -I - "$TARGET" "$MOD_DIR" <<'PYMOD' || rc=$?
+import json, os, sys
+path, mod = sys.argv[1], sys.argv[2]
+cur = json.load(open(path, encoding="utf-8"))
+env = cur.setdefault("env", {})
+dirs = [d for d in env.get("CLAUDE_CODE_PLUGIN_DIRS", "").split(os.pathsep) if d]
+if mod in dirs:
+    sys.exit(3)
+env["CLAUDE_CODE_PLUGIN_DIRS"] = os.pathsep.join(dirs + [mod])
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(cur, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PYMOD
+    case $rc in
+        0) ok "mod orchestre-guard déclaré dans settings.json (actif à la prochaine session)" ;;
+        3) ;;
+        *) warn "mod orchestre-guard : settings.json non modifié (JSON invalide ?)" ;;
+    esac
+else
+    warn "python3 absent : mod orchestre-guard non déclaré — ajouter env CLAUDE_CODE_PLUGIN_DIRS=$MOD_DIR dans settings.json"
+fi
+# Liens morts : skill ou agent supprimé du repo mais encore lié
+for l in "$CLAUDE_DIR/commands/"*.md "$CLAUDE_DIR/agents/"*.md; do
     if [ -L "$l" ] && [ ! -e "$l" ]; then rm -f "$l"; warn "lien mort retiré : $(basename "$l")"; fi
 done
 # Purge des vieux backups (install.sh tourne à chaque mise à jour du repo)

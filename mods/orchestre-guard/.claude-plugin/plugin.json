@@ -1,0 +1,6 @@
+{
+  "name": "orchestre-guard",
+  "version": "0.1.0",
+  "description": "Verrou de périmètre et graphe de tâches pour /orchestre (adapté du mod agents-board de conspicio-ok/claude-dotfiles)",
+  "types": "./types/index.d.ts"
+}
