@@ -8,6 +8,7 @@ Conventions communes à tout le code. Valeurs par défaut — l'interview les aj
 - Indentation : 2 espaces (ajuster : tabs, 4 espaces)
 - Accolades : ouvrante sur la même ligne (K&R) (ajuster : Allman)
 - LF final obligatoire
+- Diff propre : ne jamais réaligner ni réindenter une ligne qu'on ne modifie pas par ailleurs
 ## Structure
 - Guard clauses en tête de fonction avant tout traitement
 - Imports groupés : lib externe → modules locaux → config/utils

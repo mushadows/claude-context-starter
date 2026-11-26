@@ -72,6 +72,14 @@ Tâche répétitive sans skill → proposer d'en créer un (`skills/[nom].md` + 
 - Panne à cause mécanique : corriger le mécanisme (config, valeur par défaut), pas seulement ajouter une consigne — une consigne finit oubliée
 - App sur un petit serveur : jamais de milliers de petites requêtes SQL par page (N+1) → données en mémoire reconstruites en tâche de fond + cache ; mesurer le temps de réponse en production, pas seulement en local
 - Auth (SSO, groupes) : n'ouvrir une app à un groupe non-admin que si chaque route d'action vérifie le rôle côté serveur
+- Numéro de version : jamais composé par extrapolation — vérifier la version réelle en amont avant de le citer ou de l'épingler ; idem avant d'affirmer qu'un logiciel n'a pas une fonctionnalité
+- Ne jamais lancer ni demander une commande qui affiche des secrets en clair (`cat .env`, dump de config) : filtrer, comparer des empreintes ou n'afficher que les derniers caractères
+- Réseau : ne jamais déduire un masque de sous-réseau d'une IP — le lire ou le demander, et demander le schéma physique avant toute hypothèse de route
+- Ne jamais chaîner une écriture derrière `git pull && …` : si le pull échoue, l'écriture saute en silence → pull sur une ligne, écriture ensuite, vérifier avant de committer
+- Avant de conclure « le service s'est arrêté à HH:MM » d'après un journal : vérifier l'horloge du journal (`logger` puis comparer à `date`)
+- `docker exec` d'un script lourd dans un conteneur limité en mémoire : le cgroup est partagé, l'OOM killer tue l'app → mesurer dans un conteneur à part
+- Pathspec git : `[…]` est un glob (`git ls-files 'routes/[slug]'` peut rater le chemin sans rien dire) → `':(literal)chemin'`
+- Fichier corrigé à la main par l'utilisateur : sa version fait foi — relire juste avant d'écrire, ne jamais réécrire par-dessus
 - Erreur transversale → `CLAUDE.local.md` ; erreur propre à un projet → `ctx-[projet].md`
 ## Fichiers context
 `CLAUDE.local.md` (profil, habitudes, erreurs) · `CONF.md` (machine, outils) · `PROJECTS.md` (projets) · `RULES_GENERIC.md` / `RULES_LANGAGES.md` (conventions de code, chargées via `ctx-dev`) · `etat/` (états par projet)

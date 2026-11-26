@@ -24,15 +24,27 @@ Répondre en 2 lignes : "L'orchestration n'apporte rien ici parce que [raison]. 
 - Migration/dépréciation qui touche N modules isolés
 - Génération/mise à jour parallèle de N artefacts sans dépendance (ex : 5 fichiers de documentation pour 5 modules différents)
 ---
+## Phase 1 bis — Cadrage (seulement si la demande est floue)
+Si la demande contient des termes non mesurables (« rapide », « propre », « simple »), des contradictions, ou ne dit pas ce qui est hors périmètre : avant le plan, relever en une passe (moi-même, pas un agent) :
+- **Questions ouvertes** : une ligne chacune — une information manquante devient une question, jamais une hypothèse.
+- **Ajouts proposés** marqués `[proposé]` — ne jamais inventer un critère sans le marquer.
+- **Conflits avec le code existant** : `fichier:ligne`, un fait par ligne.
+Les questions passent dans le checkpoint de la phase 3. Demande déjà claire et testable → sauter cette phase.
+---
 ## Phase 2 — Plan explicite
 Produire un plan structuré au format suivant, **avant tout dispatch** :
 ```
 ## Plan d'orchestration
 Objectif : [reformulation en 1 phrase]
+Critères d'acceptation (le contrat vérifié en phase 5) :
+  C1 — [vérifiable par test, build, grep ou lecture du code ; jamais « propre », « rapide » sans seuil]
+  C2 — ...
+Hors périmètre : [ce qui ne doit pas bouger]
 Sous-tâches :
   [1] [nom court] — parallèle
       Périmètre  : [dossiers/fichiers ciblés]
       Ignore     : [ce que le worker ne doit pas toucher]
+      Critères   : C1, C3
       Output     : [format attendu, longueur max]
       Modèle     : haiku | sonnet
       Worktree   : oui / non — [justification si oui]
@@ -80,7 +92,8 @@ Lancer les sous-tâches parallèles dans **un seul message avec plusieurs appels
 **Verifier subagent** (auto-activé quand les workers de phase 4 ont produit du code destiné à être commité) :
 - Lancer un agent séparé qui reçoit : les artefacts produits + les critères de succès + les tools de test (build, lint, tests).
 - Il **ne reçoit pas** l'historique de la construction — juste l'artefact et les critères.
-- Prompt type : "Voici les fichiers modifiés : [liste]. Voici les critères de succès : [liste]. Exécute la vérification complète et rends un verdict binaire par critère. Ne présume pas — teste."
+- Prompt type : "Voici les fichiers modifiés : [liste]. Voici les critères d'acceptation C1…Cn : [liste]. Exécute la vérification complète (build, tests, lecture du code). Pour chaque critère : `respecté`, `non respecté` ou `non vérifiable`, avec la preuve `fichier:ligne` suivie du texte exact de la ligne (copié depuis une lecture, jamais de mémoire) ou la sortie de commande. Un critère que tu ne peux pas prouver est `non vérifiable`, jamais deviné respecté. Relis aussi le contenu des tests : un test qui ne vérifie rien passe toujours."
+- **Revérifier les écarts signalés (moi, avant la synthèse) :** chaque critère `non respecté` et chaque constat d'audit est relu dans le code (le `fichier:ligne` cité). Non confirmé par le code → retiré des priorités et listé « non confirmé ». Un audit absent, bloqué ou en échec = trou de couverture, jamais compté comme conforme.
 - **Contrôle de périmètre (toujours, avant la synthèse) :** `git status --short` + `git diff --stat` puis comparer aux périmètres annoncés. Tout fichier modifié hors périmètre d'un worker/lead = P0, à signaler et à annuler avant de continuer. Ne jamais se fier au résumé texte d'un agent. Projets non-git ou en lecture seule (voir `PROJECTS.md`) : lister les fichiers modifiés (`find -newer`) au lieu de git, sans jamais lancer de commande git qui écrit.
 - Anti-pattern à éviter : "Make sure it works" (trop vague). Utiliser : "Run the full test suite and report all failures", "Verify build passes", "Grep for TODO added by workers", etc.
 **Synthèse (par l'orchestrateur — moi, jamais délégué) :**
@@ -98,7 +111,9 @@ Format de la synthèse :
 ### Vérification
   Build       : ✓ / ✗
   Tests       : ✓ / ✗ ([N] échecs si ✗)
-  Critères spécifiques : ...
+  C1 … Cn     : respecté / non respecté / non vérifiable — fichier:ligne
+  Écarts non confirmés par le code : [liste ou aucun]
+  Trous de couverture : [audit absent/bloqué, ou aucun]
 ### Priorités
   P0 : [ce qui bloque]
   P1 : [important à traiter avant push]

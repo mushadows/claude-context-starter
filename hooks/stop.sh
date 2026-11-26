@@ -46,7 +46,11 @@ if ! git -C "$CONTEXT_DIR" commit --quiet -m "context: session auto $(date +%Y-%
 fi
 
 if grep -qx "push" "$AUTOSYNC" 2>/dev/null; then
-    git -C "$CONTEXT_DIR" pull --rebase --autostash --quiet 2>/dev/null || true
+    if ! git -C "$CONTEXT_DIR" pull --rebase --autostash --quiet 2>/dev/null; then
+        git -C "$CONTEXT_DIR" rebase --abort 2>/dev/null || true
+        echo "[stop.sh] pull --rebase en conflit — rebase annulé, à résoudre à la main" >&2
+        exit 0
+    fi
     git -C "$CONTEXT_DIR" push --quiet 2>/dev/null \
         || echo "[stop.sh] push impossible — vérifier la connexion" >&2
 fi
