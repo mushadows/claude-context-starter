@@ -54,7 +54,8 @@ test('Bash lecture seule : git grep -O et redirections refusés', async () => {
   expect(isReadOnlyCommand('find . -name x *')).toBe(false)
   expect(isReadOnlyCommand('grep -rn "foo*[0-9]" src')).toBe(true)
   expect(isReadOnlyCommand('git log --pretty=oneline -n 5')).toBe(true)
-  expect(isReadOnlyCommand('rg --pre-glob "*.gz" foo')).toBe(true)
+  expect(isReadOnlyCommand('git grep -i2Ovim foo')).toBe(false)
+  expect(isReadOnlyCommand('rg --hostname-bin=sh foo')).toBe(false)
 })
 
 test('un worker n’écrit que dans les fichiers de sa tâche, dépendances respectées', async ($, on) => {

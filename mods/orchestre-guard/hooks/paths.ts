@@ -54,7 +54,7 @@ export function isInScope(cwd: string, files: string[], path: string): boolean {
 
 // Lecture seule pour les agents d'audit : une seule commande, sans enchaînement ni redirection.
 const READ_ONLY_COMMAND =
-  /^(git( -C [^\s;&|<>`$()\\]+)? (diff|status|log|show|ls-files|grep|blame)|grep|rg|ls|find|cat|head|tail|wc|file|stat|diff)( [^;&|<>`$()\\\n]*)?$/
+  /^(git( -C [^\s;&|<>`$()\\]+)? (diff|status|log|show|ls-files|grep|blame)|grep|ls|find|cat|head|tail|wc|file|stat|diff)( [^;&|<>`$()\\\n]*)?$/
 // Options qui écrivent ou lancent une commande. git accepte les options longues abrégées (`--open-files`)
 // et les options courtes groupées (`-iO`) : on contrôle chaque jeton, pas une orthographe exacte.
 const DANGEROUS_LONG = ['--output', '--ext-diff', '--textconv', '--pre', '--open-files-in-pager']
@@ -78,7 +78,7 @@ function hasUnsafeOption(command: string): boolean {
       return true
     }
 
-    if (DANGEROUS_FIND.has(name) || /^-[A-Za-z]*O/.test(name)) {
+    if (DANGEROUS_FIND.has(name) || /^-[A-Za-z0-9]*O/.test(name)) {
       return true
     }
   }

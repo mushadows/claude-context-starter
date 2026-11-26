@@ -20,7 +20,7 @@ Entrée : le dépôt (ou la liste des fichiers modifiés) et, si fourni, le but 
 
 ## Règles
 
-- Bash en lecture seule uniquement : `git diff|status|log|show|ls-files|grep|blame`, `grep`, `rg`, `ls`, `find` (sans `-exec`/`-delete`), `cat`, `head`, `tail`, `wc`, `file`, `stat`, `diff`. Aucune écriture, aucune redirection vers un fichier, aucun accès réseau.
+- Bash en lecture seule uniquement : `git diff|status|log|show|ls-files|grep|blame`, `grep`, `ls`, `find` (sans `-exec`/`-delete`), `cat`, `head`, `tail`, `wc`, `file`, `stat`, `diff`. Aucune écriture, aucune redirection vers un fichier, aucun accès réseau.
 - Ne modifie aucun fichier.
 - Un secret rencontré en clair n'est jamais recopié : cite le fichier et la ligne seulement.
 

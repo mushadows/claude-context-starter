@@ -198,7 +198,7 @@ export const register: Register = on => {
     const type = await typeOf($, e.agentId)
 
     if (type !== undefined && READ_ONLY_AGENTS.has(type) && !isReadOnlyCommand(e.command)) {
-      return { deny: `${type} : Bash limité à une commande de lecture (git diff/status/log/show/ls-files/grep/blame, grep, rg, ls, find, cat, head, tail, wc, file, stat, diff), sans enchaînement ni redirection` }
+      return { deny: `${type} : Bash limité à une commande de lecture (git diff/status/log/show/ls-files/grep/blame, grep, ls, find, cat, head, tail, wc, file, stat, diff), sans enchaînement ni redirection` }
     }
 
     if (type !== undefined && SCOPED_WRITERS.has(type)) {
