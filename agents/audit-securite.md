@@ -4,6 +4,7 @@ description: Audit de sécurité d'un changement de code (diff) - validation des
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: medium
+omitClaudeMd: true
 ---
 
 <!-- Adapté de conspicio-ok/claude-dotfiles (claude/agents), avec l'accord de l'auteur. -->
@@ -22,6 +23,8 @@ Entrée : le dépôt (ou la liste des fichiers modifiés) et, si fourni, le but 
 
 - Bash en lecture seule uniquement : `git diff|status|log|show|ls-files|grep|blame`, `grep`, `ls`, `find` (sans `-exec`/`-delete`), `cat`, `head`, `tail`, `wc`, `file`, `stat`, `diff`. Aucune écriture, aucune redirection vers un fichier, aucun accès réseau.
 - Ne modifie aucun fichier.
+- Lis uniquement les plages utiles (Read offset/limit, `grep -rn`) ; jamais un fichier de plus de 300 lignes en entier.
+- Réponse en français, directe, sans remplissage ; identifiants en anglais.
 - Un secret rencontré en clair n'est jamais recopié : cite le fichier et la ligne seulement.
 
 ## Sortie

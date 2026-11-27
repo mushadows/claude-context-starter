@@ -84,6 +84,7 @@ Lancer les sous-tâches parallèles dans **un seul message avec plusieurs appels
 6. **Format de sortie contraint** : "Bullets, <200 mots, pas de transcript. Pour chaque item : fait/partiel/bloqué, fichier(s) modifié(s), 1 ligne technique."
 7. **Critères de succès mesurables** : "Le build TypeScript doit passer. Aucune erreur nouvelle dans `npm run build`."
 8. **Décisions déjà prises** : tout choix architectural déjà pris qu'il faut respecter (extrait de l'état projet, contraintes de `CLAUDE.local.md`).
+9. **Skills et plages** : les sous-agents n'ont ni CLAUDE.md ni outil Skill — donner les chemins des SKILL.md utiles et, quand le plan les connaît, les plages `fichier:lignes` à lire. Audit : fournir le diff.
 **Modèle recommandé selon le worker :**
 - Recherche / exploration read-only → agent `explorer` (haiku, lecture seule)
 - Implémentation, review, analyse → `sonnet` (défaut)
@@ -94,7 +95,7 @@ Lancer les sous-tâches parallèles dans **un seul message avec plusieurs appels
 - Lancer un agent séparé qui reçoit : les artefacts produits + les critères de succès + les tools de test (build, lint, tests).
 - Il **ne reçoit pas** l'historique de la construction — juste l'artefact et les critères.
 - Prompt type : "Voici les fichiers modifiés : [liste]. Voici les critères d'acceptation C1…Cn : [liste]. Exécute la vérification complète (build, tests, lecture du code). Pour chaque critère : `respecté`, `non respecté` ou `non vérifiable`, avec la preuve `fichier:ligne` suivie du texte exact de la ligne (copié depuis une lecture, jamais de mémoire) ou la sortie de commande. Un critère que tu ne peux pas prouver est `non vérifiable`, jamais deviné respecté. Relis aussi le contenu des tests : un test qui ne vérifie rien passe toujours."
-- **Revérifier les écarts signalés (moi, avant la synthèse) :** chaque critère `non respecté` et chaque constat d'audit est relu dans le code (le `fichier:ligne` cité). Non confirmé par le code → retiré des priorités et listé « non confirmé ». Un audit absent, bloqué ou en échec = trou de couverture, jamais compté comme conforme.
+- **Revérifier les écarts signalés (moi, avant la synthèse) :** chaque critère `non respecté` et chaque constat d'audit est relu dans le code (le `fichier:ligne` cité). Non confirmé par le code → retiré des priorités et listé « non confirmé ». Un audit absent, bloqué ou en échec, ou un agent d'audit interrompu (arrêté sans avoir marqué sa tâche faite) = trou de couverture, à lister avec ce qui n'a pas été vérifié, jamais compté comme conforme.
 - **Contrôle de périmètre (toujours, avant la synthèse) :** `git status --short` + `git diff --stat` puis comparer aux périmètres annoncés. Tout fichier modifié hors périmètre d'un worker/lead = P0, à signaler et à annuler avant de continuer. Ne jamais se fier au résumé texte d'un agent. Projets non-git ou en lecture seule (voir `PROJECTS.md`) : lister les fichiers modifiés (`find -newer`) au lieu de git, sans jamais lancer de commande git qui écrit.
 - Anti-pattern à éviter : "Make sure it works" (trop vague). Utiliser : "Run the full test suite and report all failures", "Verify build passes", "Grep for TODO added by workers", etc.
 **Synthèse (par l'orchestrateur — moi, jamais délégué) :**

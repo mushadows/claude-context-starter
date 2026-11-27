@@ -46,6 +46,17 @@ export function isInside(cwd: string, path: string): boolean {
   return target === root || target.startsWith(root.endsWith('/') ? root : `${root}/`)
 }
 
+// Chemin physique (symlinks résolus) = chemin lexical rebasé sur la racine physique du cwd ; null = résolution impossible → refus.
+export function isSamePlace(cwd: string, target: string, physicalRoot: string | null, physical: string | null): boolean {
+  if (physicalRoot === null || physical === null) {
+    return false
+  }
+
+  const root = normalize(cwd)
+
+  return physical === normalize(`${physicalRoot}${absolute(cwd, target).slice(root.length)}`)
+}
+
 export function isInScope(cwd: string, files: string[], path: string): boolean {
   const target = absolute(cwd, path)
 

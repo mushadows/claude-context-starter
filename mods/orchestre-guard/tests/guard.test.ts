@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { absolute, isInScope, isInside, isReadOnlyCommand } from '../hooks/paths'
+import { absolute, isInScope, isInside, isReadOnlyCommand, isSamePlace } from '../hooks/paths'
 
 const GRAPH = 'mcp__orchestre-guard__pipeline_graph'
 const START = 'mcp__orchestre-guard__pipeline_start'
@@ -15,6 +15,7 @@ function refusal(r: { deny?: string; isError?: boolean; text?: string }): string
 function engine(on: any): void {
   on('session.cwd', () => ({ value: '/home/u/projet' }))
   on('agent.list', () => ({ value: [] }))
+  on('process.run', (_$: any, e: any) => ({ value: { exitCode: 0, stdout: `${[...(e.argv ?? e.command ?? e.args ?? [])].pop()}\n` } }))
   on('classic.SubagentStart', () => ({}))
   for (const tool of ['Bash', 'Write']) {
     on('tool.call', { tool }, () => ({ result: 'ok' }))
@@ -31,6 +32,14 @@ test('chemins Linux et Windows', async () => {
   expect(isInside('C:\\Users\\U\\p', '/c/Users/U/p/a.ts')).toBe(true)
   expect(isInside('C:\\Users\\U\\p', '/d/x.ts')).toBe(false)
   expect(absolute('/home/u/p', '/c/x.ts')).toBe('/c/x.ts')
+})
+
+test('garde symlink : chemin physique = lexical, sinon refus', async () => {
+  expect(isSamePlace('/home/u/p', 'a.ts', '/home/u/p', '/home/u/p/a.ts')).toBe(true)
+  expect(isSamePlace('/home/u/p', 'a.ts', '/mnt/p', '/mnt/p/a.ts')).toBe(true)
+  expect(isSamePlace('/home/u/p', 'lien/a.ts', '/home/u/p', '/etc/a.ts')).toBe(false)
+  expect(isSamePlace('/home/u/p', 'a.ts', '/home/u/p', null)).toBe(false)
+  expect(isSamePlace('/home/u/p', 'a.ts', null, '/home/u/p/a.ts')).toBe(false)
 })
 
 test('Bash lecture seule : git grep -O et redirections refusés', async () => {

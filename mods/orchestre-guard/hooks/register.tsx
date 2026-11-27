@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Agent, Task } from '../types'
 import { registerBoard } from './board'
-import { graphDenial, isInScope, isReadOnlyCommand, parseTask, pendingDeps } from './paths'
+import { graphDenial, isInScope, isReadOnlyCommand, isSamePlace, isWindowsPath, parseTask, pendingDeps } from './paths'
 
 const agents = atom({ plugin: 'orchestre-guard', key: 'agents' } as const, [] as Agent[])
 const tasks = atom({ plugin: 'orchestre-guard', key: 'tasks' } as const, [] as Task[])
@@ -23,6 +23,13 @@ async function typeOf($: EngineInterface, agentId: string): Promise<string | und
   const known = (await read($, agents)).find(agent => agent.id === agentId)
 
   return known?.type ?? (await $.agent.list()).find(agent => agent.id === agentId)?.type
+}
+
+// Chemin physique : GNU realpath -m suit les liens (même pendants) et résout `..` physiquement ; toute erreur → null (refus).
+async function placed($: EngineInterface, path: string): Promise<string | null> {
+  const { exitCode, stdout } = await $.process.run(['realpath', '-m', '--', path]).catch(() => ({ exitCode: 1, stdout: '' }))
+
+  return exitCode === 0 && stdout !== '' ? stdout.replace(/\n$/, '') : null
 }
 
 async function writeDenial($: EngineInterface, agentId: string, filePath: string): Promise<string | null> {
@@ -45,7 +52,14 @@ async function writeDenial($: EngineInterface, agentId: string, filePath: string
   }
 
   if (isInScope(cwd, task.files, filePath)) {
-    return null
+    // shortcut: chemins Windows non résolus physiquement (liens NTFS ignorés), à durcir si des jonctions servent de périmètre
+    if (isWindowsPath(cwd)) {
+      return null
+    }
+
+    const [root, physical] = await Promise.all([placed($, cwd), placed($, filePath.startsWith('/') ? filePath : `${cwd}/${filePath}`)])
+
+    return isSamePlace(cwd, filePath, root, physical) ? null : `lien symbolique ou chemin non résoluble : écriture refusée sur ${filePath}`
   }
 
   return `hors périmètre : ${filePath}. Fichiers de la tâche ${task.id} : ${task.files.join(', ') || 'aucun'}`

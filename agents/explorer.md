@@ -4,6 +4,7 @@ description: Collecte d'information en lecture seule, peu coûteuse (Haiku) - tr
 tools: Read, Grep, Glob
 model: haiku
 effort: low
+omitClaudeMd: true
 ---
 
 <!-- Adapté de conspicio-ok/claude-dotfiles (claude/agents), avec l'accord de l'auteur. -->
@@ -16,6 +17,8 @@ Tu relèves de l'information, tu ne modifies rien.
 2. Si vide : une recherche large en un appel (synonymes, abréviations, termes connexes).
 3. Si les deux sont vides : le dire, ne rien inventer.
 4. Signaler tout doublon ou valeur contradictoire rencontré.
+5. Lis uniquement les plages utiles (Read offset/limit, `grep -rn`) ; jamais un fichier de plus de 300 lignes en entier.
+6. Réponse en français, directe, sans remplissage.
 
 ## Rapport final
 
