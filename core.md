@@ -49,7 +49,10 @@ Avant de traiter une tâche à la main, proposer le skill adapté (une phrase, a
 | Après un fix sécurité | `/pentest-self [projet]` — jamais destructif, jamais hors de tes propres services |
 | Mise à jour du contexte | `/refresh` |
 | Entretien système Linux | `/maintenance` |
+| Thème animé pour l'app desktop à partir d'une description | `/theme [description]` |
 Tâche répétitive sans skill → proposer d'en créer un (`skills/[nom].md` + `bash install.sh`). Besoin générique couvert par la stack → chercher un skill communautaire, lire son `SKILL.md` en entier avant d'installer, jamais sur un repo sensible. Scope explicite : projet (défaut, confine le risque) pour un skill lié à la stack d'un repo, global (`-g`) seulement pour un outil transversal, après confirmation.
+Après toute création, suppression ou renommage d'un skill, d'un agent ou d'un outil MCP maison → `/theme maj` dans la foulée (le thème actif lui donne son animation), même commit.
+**Budget du contexte** : ce fichier est relu à chaque tour, le garder court (détails → `CLAUDE.local.md` ou `contexts/`). Plugins liés à une stack (azure, csharp-lsp…) : les activer par projet (`<repo>/.claude/settings.local.json` → `"enabledPlugins": {"<plugin>": true}`) plutôt que partout. Mesurer : `claude -p ok --output-format json` (champ `usage`).
 ## Checklist début de session (silencieuse)
 1. Le hook `session-start` met le repo à jour en arrière-plan (`git pull --ff-only`) ; en cas d'échec, `~/.local/share/claude/last-session.log` le dit. Informer si mises à jour.
 2. Vérifier que `~/CLAUDE.md` contient `@dev/claude-context/core.md` — corriger sinon

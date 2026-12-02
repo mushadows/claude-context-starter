@@ -20,6 +20,7 @@ claude-context/
 ├── hooks/                  session-start, stop (+ suivi des tokens), pre-compact, post-compact (SessionStart/compact), post-edit
 ├── agents/                 sous-agents : explorer (recherche, haiku), audit-securite (audit d'un diff), worker (écrit dans son seul périmètre)
 ├── mods/orchestre-guard/   mod Claude Code : verrou de périmètre + graphe de tâches pour /orchestre
+├── mods/nuit-bleue/        mod Claude Code : thème pixel art animé derrière la conversation (app desktop), créé et resynchronisé par /theme
 ├── lib/                    paths.sh (chemins multi-OS), token_usage.py (tokens et coût équivalent API → ~/.local/state/claude-token-usage/usage.csv)
 ├── templates/              PROJECTS, CONF, CLAUDE.local, etat
 ├── RULES_GENERIC.md        conventions de code communes

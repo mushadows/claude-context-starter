@@ -1,0 +1,7 @@
+{
+  "name": "nuit-bleue",
+  "version": "0.1.0",
+  "description": "Pixel art de nuit bleutée derrière le chat : Claude travaille dans une cabane au bord d'un lac, la lune suit le contexte",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

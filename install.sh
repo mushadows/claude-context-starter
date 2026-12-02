@@ -180,8 +180,11 @@ PY
     fi
     rm -f "$MERGED"
 fi
-# Mod orchestre-guard (verrou de périmètre + graphe pour /orchestre) : déclaré dans env.CLAUDE_CODE_PLUGIN_DIRS
-MOD_DIR="$CONTEXT_DIR/mods/orchestre-guard"
+# Mods (liste MODS) déclarés dans env.CLAUDE_CODE_PLUGIN_DIRS : orchestre-guard (verrou de périmètre + graphe pour /orchestre),
+# nuit-bleue (thème animé de l'app desktop, créé et resynchronisé par /theme)
+MODS=(orchestre-guard nuit-bleue)
+for MOD in "${MODS[@]}"; do
+MOD_DIR="$CONTEXT_DIR/mods/$MOD"
 $IS_WINDOWS && MOD_DIR=$(cygpath -m "$MOD_DIR" 2>/dev/null || echo "$MOD_DIR")  # Claude Code natif attend C:/...
 if [ -f "$TARGET" ] && command -v python3 >/dev/null 2>&1; then
     rc=0
@@ -199,13 +202,14 @@ with open(path, "w", encoding="utf-8") as f:
     f.write("\n")
 PYMOD
     case $rc in
-        0) ok "mod orchestre-guard déclaré dans settings.json (actif à la prochaine session)" ;;
+        0) ok "mod $MOD déclaré dans settings.json (actif à la prochaine session)" ;;
         3) ;;
-        *) warn "mod orchestre-guard : settings.json non modifié (JSON invalide ?)" ;;
+        *) warn "mod $MOD : settings.json non modifié (JSON invalide ?)" ;;
     esac
 else
-    warn "python3 absent : mod orchestre-guard non déclaré — ajouter env CLAUDE_CODE_PLUGIN_DIRS=$MOD_DIR dans settings.json"
+    warn "python3 absent : mod $MOD non déclaré — ajouter env CLAUDE_CODE_PLUGIN_DIRS=$MOD_DIR dans settings.json"
 fi
+done
 # Liens morts : skill ou agent supprimé du repo mais encore lié
 for l in "$CLAUDE_DIR/commands/"*.md "$CLAUDE_DIR/agents/"*.md; do
     if [ -L "$l" ] && [ ! -e "$l" ]; then rm -f "$l"; warn "lien mort retiré : $(basename "$l")"; fi
