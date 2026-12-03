@@ -6,7 +6,7 @@ Audit multi-axes d'un repo de contexte Claude Code entier : correction, cohéren
 **Arguments :** `$ARGUMENTS` — optionnel, chemin du repo à auditer (défaut le dossier du repo de contexte (contenu de `~/.claude/context-dir`)). Fonctionne sur tout repo de contexte structuré en `core.md`/`CLAUDE.md` + dossier de modules + dossier de skills + automatisation — adapter les 4 périmètres à la structure réelle du repo cible si elle diffère.
 ## Décision d'orchestration (déjà tranchée, ne pas redemander)
 Tâche systématiquement parallélisable à 4 workers read-only aux périmètres disjoints — cas d'usage canonique d'`/orchestre` (« audit multi-axes d'un même projet »). Lancer directement la Phase 2 d'`/orchestre` sans repasser par son garde-fou Phase 1.
-## Les 4 workers (un seul message, modèle sonnet, lecture seule)
+## Les 4 workers (un seul message, `subagent_type: "auditeur"` — sonnet, lecture seule, sans CLAUDE.md)
 1. **Noyau toujours chargé** — `core.md`/`CLAUDE.md` (chargé à CHAQUE session, le plus critique en coût token), `CLAUDE.local.md`, `PROJECTS.md`, `CONF.md`. Axes : affirmations fausses/obsolètes, contradictions inter-fichiers, poids token (contenu qui pourrait vivre dans un fichier chargé à la demande), chemins/fichiers référencés (vérifier qu'ils existent, ne jamais supposer).
 2. **Modules de contexte** — `contexts/ctx-*.md`. Axes : chaque module est-il référencé dans le tableau de routage du noyau (sinon orphelin) ? redondance entre modules ? fraîcheur/correction ? taille anormale ?
 3. **Skills** — `skills/*.md`. Axes : skill mort, cohérence avec le mécanisme de déploiement (liens via `install.sh`), portabilité Linux ET Git Bash Windows des commandes bash embarquées, chevauchement entre deux skills.

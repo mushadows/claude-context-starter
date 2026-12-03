@@ -73,7 +73,7 @@ for f in "$CONTEXT_DIR"/skills/*.md; do
     n=$((n+1))
 done
 ok "$n skill(s)"
-# Sous-agents (agents/*.md → ~/.claude/agents/) : explorer, audit-securite, worker
+# Sous-agents (agents/*.md → ~/.claude/agents/) : explorer, auditeur, audit-securite, verificateur, worker
 mkdir -p "$CLAUDE_DIR/agents"
 n=0
 for f in "$CONTEXT_DIR"/agents/*.md; do
