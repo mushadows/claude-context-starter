@@ -1,4 +1,6 @@
 # claude-context — contexte Claude Code pour développeur
+> **Dépôt archivé le 2026-12-23.** Ses agents, le verrou d'orchestration et les audits vivent désormais dans la librairie [proteines](https://github.com/mushadows/proteines), à installer module par module. L'installeur, l'interview et les autres skills restent disponibles ici, sans mises à jour.
+
 Template de contexte persistant pour Claude Code : profil, règles de code, projets, skills et hooks, versionnés dans un repo et déployés sur chaque machine. Un `core.md` compact est chargé à chaque session ; les modules projet sont chargés à la demande.
 
 ## Installation
